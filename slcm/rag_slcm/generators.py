@@ -128,32 +128,57 @@ def generate_exam_paper(
     difficulty: str = "Moderate",
     course_name: str = "Course Material",
     include_rubric: bool = True,
+    course_plan_context: str = "",
+    pyq_context: str = "",
     model_name: str = DEFAULT_MODEL
 ) -> str:
     """
     Generates a full university-grade exam paper following Bloom's Taxonomy.
-    Includes Sections A (Recall), B (Analysis), C (Application/Problems) + Marking Scheme.
+    If course_plan_context is provided, aligns marks distribution to Course Outcomes (COs).
+    If pyq_context is provided, mirrors realistic exam patterns and question types.
     """
     curriculum = kb.get_full_curriculum_text(max_units=60)
-    if not curriculum.strip():
-        return "Error: No course material available to generate an exam paper."
+    if not curriculum.strip() and not pyq_context.strip():
+        return "Error: No course material or PYQs available to generate an exam paper."
 
-    prompt = f"""You are a senior university professor and exam paper setter.
-Generate a comprehensive, accredited-standard {exam_type} paper based ONLY on the following course lecture materials.
+    plan_prompt_section = ""
+    if course_plan_context.strip():
+        plan_prompt_section = f"""
+--- OFFICIAL COURSE PLAN & CO WEIGHTAGE ---
+{course_plan_context}
+------------------------------------------
+CRITICAL INSTRUCTION: You MUST strictly distribute the {total_marks} marks according to the Course Outcome (CO) weightages specified above!
+Every single question MUST be explicitly tagged with its corresponding Course Outcome, e.g. [Q1(a). CO1 - 5 Marks [Bloom: Understand]].
+"""
+
+    pyq_prompt_section = ""
+    if pyq_context.strip():
+        pyq_prompt_section = f"""
+--- PREVIOUS YEAR EXAM QUESTIONS (PYQs) ---
+{pyq_context[:6000]}
+-------------------------------------------
+CRITICAL INSTRUCTION: Analyze the style, depth, and recurring themes in the PYQs above, and ensure the generated paper reflects realistic university-level rigor.
+"""
+
+    prompt = f"""You are a senior university professor, accreditation auditor, and chief exam paper setter.
+Generate a comprehensive, accredited-standard {exam_type} paper based on the course materials, course plan, and PYQs.
 
 COURSE / SUBJECT: {course_name}
 TOTAL MARKS: {total_marks}
 DURATION: {duration_mins} Minutes
 DIFFICULTY LEVEL: {difficulty}
 
-EXAMINATION BLUEPRINT (Adhering to Bloom's Taxonomy):
+{plan_prompt_section}
+{pyq_prompt_section}
+
+EXAMINATION BLUEPRINT (Adhering to Bloom's Taxonomy & OBE Standards):
 - Section A: Short Answer / Recall Questions (Bloom's Level 1-2: Remember, Understand) - 20% of marks
 - Section B: Conceptual, Analytical & Explanatory Questions (Bloom's Level 3-4: Apply, Analyze) - 40% of marks
 - Section C: Long Comprehensive / Problem Solving / Design / Case Study Questions (Bloom's Level 4-5: Analyze, Evaluate) - 40% of marks
 
 FORMAT REQUIREMENTS:
 1. Formal University Header (Subject, Time, Max Marks, General Instructions to Candidates).
-2. Clear question numbers, Course Outcome (CO) mapping (e.g. CO1, CO2), and marks in square brackets like [5 Marks].
+2. Clear question numbers, Course Outcome (CO) mapping (e.g. CO1, CO2), Bloom's Taxonomy level, and marks in square brackets like [CO2 | Bloom: Apply | 5 Marks].
 3. For Section C, provide internal choice ("Either ... OR ...") where appropriate.
 {"4. AT THE END: Provide a detailed 'MODEL ANSWER KEY & MARKING SCHEME' breaking down expected points and mark distribution for each question." if include_rubric else ""}
 
@@ -164,7 +189,52 @@ FORMAT REQUIREMENTS:
 Generate the formal examination paper now:
 """
 
-    return _generate_with_fallback(contents=[prompt], preferred_model=model_name, temperature=0.4)
+    return _generate_with_fallback(contents=[prompt], preferred_model=model_name, temperature=0.35)
+
+
+def generate_strategic_study_plan(
+    kb: CourseKnowledgeBase,
+    course_plan_summary: str,
+    pyq_text: str = "",
+    model_name: str = DEFAULT_MODEL
+) -> str:
+    """
+    Generates a High-Yield Strategic Study Guide based on CO Weightage and PYQs.
+    """
+    curriculum = kb.get_full_curriculum_text(max_units=40)
+    
+    prompt = f"""You are an elite academic mentor and university topper coach.
+Create a 'High-Yield Strategic Study & Revision Roadmap' for students preparing for examinations.
+
+GOAL:
+Help students prioritize where to spend their revision hours based on:
+1. Course Plan Weightage (% of total marks per Course Outcome / Module).
+2. Previous Year Question (PYQ) recurrence frequency.
+3. High-yield vs low-yield topics from the lecture slides.
+
+INPUTS:
+--- COURSE PLAN & WEIGHTAGE ---
+{course_plan_summary}
+
+--- PREVIOUS YEAR EXAM QUESTIONS (PYQs) ---
+{pyq_text[:6000]}
+
+--- LECTURE SLIDES OVERVIEW ---
+{curriculum[:6000]}
+
+REQUIRED SECTIONS IN YOUR ROADMAP:
+1. 🎯 High-Yield Priority Matrix:
+   - Tier 1 (Must Master First): Topics with HIGH weightage (>25%) and HIGH PYQ recurrence.
+   - Tier 2 (Core Concepts): Topics with Moderate weightage (15-25%) that appear reliably.
+   - Tier 3 (Quick Scoring / Formula-only): Low weightage definitions or short-note topics.
+2. 📊 Marks Breakdown Table: Course Outcome | Topics | Weightage | Recommended Study Hours | Priority Level.
+3. 🔥 Top 5 'Guaranteed PYQ Repeat Questions' and which lecture slides to study them from.
+4. ⏰ 7-Day / 3-Day Countdown Study Strategy for maximum score efficiency.
+
+Format in clean, highly readable Markdown with tables, emojis, and callouts:
+"""
+
+    return _generate_with_fallback(contents=[prompt], preferred_model=model_name, temperature=0.3)
 
 
 def generate_mcqs(

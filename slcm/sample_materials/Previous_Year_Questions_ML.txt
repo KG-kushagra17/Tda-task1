@@ -1,0 +1,19 @@
+PREVIOUS YEAR EXAMINATION QUESTIONS (PYQs COMPILATION)
+Subject: CS401 Machine Learning | Years: 2023, 2024, 2025
+
+--- YEAR 2023 END-SEMESTER EXAM ---
+Q1. (a) Differentiate between Supervised and Unsupervised Learning with two real-world examples each. [5 Marks] [CO1]
+Q2. (a) Derive the Gradient Descent weight update equation for Univariate Linear Regression minimizing Mean Squared Error. [10 Marks] [CO2]
+Q3. (a) Explain the problem of Overfitting. How does L2 (Ridge) Regularization penalize large weight coefficients? [10 Marks] [CO3]
+Q4. (a) Sketch a 3-layer Neural Network architecture. Write the mathematical formulation of the forward pass using ReLU activation. [10 Marks] [CO4]
+
+--- YEAR 2024 END-SEMESTER EXAM ---
+Q1. Define Underfitting and Overfitting in terms of Bias and Variance. Sketch the expected learning curves. [5 Marks] [CO3]
+Q2. Explain the role of the learning rate alpha in Gradient Descent. What happens if alpha is chosen too large or too small? [5 Marks] [CO2]
+Q3. Compare L1 (Lasso) and L2 (Ridge) regularization. Why does L1 regularization lead to sparse feature weights? [10 Marks] [CO3]
+Q4. Derive the backpropagation gradient calculation for a single hidden layer perceptron using the chain rule of calculus. [15 Marks] [CO4]
+
+--- YEAR 2025 MID-SEMESTER EXAM ---
+Q1. What is the difference between Batch Gradient Descent and Stochastic Gradient Descent? [5 Marks] [CO2]
+Q2. Why is ReLU preferred over the Sigmoid activation function in deep networks? Mention the vanishing gradient problem. [5 Marks] [CO4]
+Q3. Explain how K-fold cross validation helps in detecting high variance models. [5 Marks] [CO3]

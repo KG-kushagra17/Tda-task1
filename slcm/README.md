@@ -3,10 +3,13 @@
 
 An AI-powered academic copilot and assessment engine that allows students and professors to upload lecture slides (.pptx, .pdf) and screenshots/diagrams (.png, .jpg), and dynamically perform:
 1. **Slide-Grounded Q&A & Doubt Solving**: Instant answers with precise slide/page citations and mathematical LaTeX notation.
-2. **University Exam Paper Generation**: Mid-Semester and End-Semester papers adhering to **Bloom's Taxonomy** (Sections A, B, C) complete with **Model Answer Keys and Evaluation Rubrics**.
-3. **Interactive MCQ Assessment & Gap Diagnostics**: Multiple-choice quizzes with instant grading, explanations, and remedial slide references.
-4. **1-Page Pre-Exam Cram Sheet**: High-yield formulas, core definitions, and top exam pitfalls for last-minute revision.
-5. **Multi-Modal Screenshot Support**: Attach diagrams or question screenshots directly to ask questions about visual slides.
+2. **Course Plan & Outcome-Based Education (OBE) Weightage Engine**: Ingests university course plans to extract Course Outcomes (COs) and marks weightage (e.g. CO1 15%, CO2 25%, CO3 30%, CO4 30%), highlighting high-weightage topics.
+3. **Previous Year Question (PYQ) Recurrence & Trend Analysis**: Ingests past exam papers, identifies recurring exam themes, and predicts high-yield exam questions.
+4. **Strategic High-Yield Study Roadmap**: Recommends where to spend study hours based on the Weightage vs. PYQ Frequency matrix.
+5. **CO-Aligned University Exam Paper Generation**: Mid-Semester and End-Semester papers adhering to **Bloom's Taxonomy** and strictly matching the official CO weightage, complete with **Model Answer Keys and Evaluation Rubrics**.
+6. **Interactive MCQ Assessment with CO Targeting**: Multiple-choice quizzes with instant grading, explanations, and remedial slide references.
+7. **1-Page Pre-Exam Cram Sheet**: High-yield formulas, core definitions, and top exam pitfalls for last-minute revision.
+8. **Multi-Modal Screenshot Support**: Attach diagrams or question screenshots directly to ask questions about visual slides.
 
 ---
 

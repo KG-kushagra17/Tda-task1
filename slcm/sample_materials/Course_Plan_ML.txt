@@ -1,0 +1,19 @@
+COURSE PLAN: CS401 - Machine Learning & Neural Networks
+Academic Year: 2026-2027 | Department of Computer Science & Engineering
+Total Credits: 4 | Total Examination Marks: 100 Marks (End-Sem: 50 Marks, Mid-Sem: 30 Marks, Internal: 20 Marks)
+
+COURSE OUTCOMES (COs) & EXAMINATION WEIGHTAGE BLUEPRINT:
+---------------------------------------------------------------------------------------------------------------------
+CO Code | Course Outcome Statement                                              | Cognitive Level | Weightage (Marks / %)
+---------------------------------------------------------------------------------------------------------------------
+CO1     | Understand foundational concepts of Supervised vs Unsupervised ML       | Understand (L2) | 15% (15 Marks)
+CO2     | Formulate and optimize Linear & Logistic Regression models via GD       | Apply (L3)      | 25% (25 Marks)
+CO3     | Diagnose model Overfitting vs Underfitting and implement Regularization | Analyze (L4)    | 30% (30 Marks - HIGH)
+CO4     | Design Multilayer Artificial Neural Networks and derive Backpropagation | Evaluate (L5)   | 30% (30 Marks - HIGH)
+---------------------------------------------------------------------------------------------------------------------
+
+DETAILED SYLLABUS BY UNIT:
+Unit 1 (CO1): Introduction to Learning Problems, Training vs Testing, Bias vs Variance overview, Applications.
+Unit 2 (CO2): Linear Regression, Hypothesis, Mean Squared Error (MSE) Cost Function, Batch vs Stochastic Gradient Descent.
+Unit 3 (CO3): High Bias vs High Variance, Learning Curves, Overfitting mitigation, L1 (Lasso) vs L2 (Ridge) Regularization, Cross-Validation.
+Unit 4 (CO4): Perceptron, Multilayer Perceptrons, Activation Functions (Sigmoid, ReLU, Tanh), Loss functions, Mathematical derivation of Backpropagation via Chain Rule.

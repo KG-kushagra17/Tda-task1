@@ -115,6 +115,38 @@ def extract_from_image(file_bytes: bytes, filename: str, index: int = 1) -> List
     ]
 
 
+def extract_from_text(file_bytes: bytes, filename: str) -> List[DocumentUnit]:
+    """Extracts text content from a plain text or markdown file."""
+    text = file_bytes.decode("utf-8", errors="replace").strip()
+    return [
+        DocumentUnit(
+            source_name=filename,
+            unit_type="text_doc",
+            unit_number=1,
+            title=f"Document: {filename}",
+            text_content=text,
+            metadata={"size_chars": len(text)}
+        )
+    ]
+
+
+def extract_from_docx(file_bytes: bytes, filename: str) -> List[DocumentUnit]:
+    """Extracts text from a Microsoft Word .docx file."""
+    import docx
+    doc = docx.Document(io.BytesIO(file_bytes))
+    full_text = "\n".join([p.text for p in doc.paragraphs if p.text.strip()]).strip()
+    return [
+        DocumentUnit(
+            source_name=filename,
+            unit_type="docx",
+            unit_number=1,
+            title=f"Word Document: {filename}",
+            text_content=full_text,
+            metadata={"paragraphs": len(doc.paragraphs)}
+        )
+    ]
+
+
 def load_uploaded_file(uploaded_file) -> List[DocumentUnit]:
     """Routes an uploaded file (Streamlit UploadedFile or file-like object) to its parser."""
     filename = uploaded_file.name
@@ -125,7 +157,6 @@ def load_uploaded_file(uploaded_file) -> List[DocumentUnit]:
         return extract_from_pdf(content, filename)
     elif ext in (".pptx", ".ppt"):
         if ext == ".ppt":
-            # Notice for old binary format
             try:
                 return extract_from_pptx(content, filename)
             except Exception:
@@ -133,5 +164,9 @@ def load_uploaded_file(uploaded_file) -> List[DocumentUnit]:
         return extract_from_pptx(content, filename)
     elif ext in (".png", ".jpg", ".jpeg", ".webp"):
         return extract_from_image(content, filename)
+    elif ext in (".txt", ".md"):
+        return extract_from_text(content, filename)
+    elif ext == ".docx":
+        return extract_from_docx(content, filename)
     else:
-        raise ValueError(f"Unsupported file format: {ext}. Please upload PDF, PPTX, or PNG/JPG images.")
+        raise ValueError(f"Unsupported file format: {ext}. Please upload PDF, PPTX, DOCX, TXT, or PNG/JPG images.")
