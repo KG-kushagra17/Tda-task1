@@ -8,6 +8,7 @@ load_dotenv()
 from rag_slcm.document_loader import load_uploaded_file, DocumentUnit
 from rag_slcm.rag_engine import CourseKnowledgeBase
 from rag_slcm.course_plan import parse_course_plan, analyze_pyqs_and_trends, CoursePlanData
+from rag_slcm.theme import get_old_school_library_css
 from rag_slcm.generators import (
     configure_gemini,
     answer_student_question,
@@ -19,8 +20,8 @@ from rag_slcm.generators import (
 )
 
 st.set_page_config(
-    page_title="RAG-SLCM | AI Course Copilot",
-    page_icon="🎓",
+    page_title="RAG-SLCM | Curricular Intelligence & Exam Copilot",
+    page_icon="📜",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -55,63 +56,14 @@ if "pyq_analysis" not in st.session_state:
 if "strategic_study_plan" not in st.session_state:
     st.session_state.strategic_study_plan = None
 
-# Custom styling
-st.markdown("""
-<style>
-    .main-header {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #1E3A8A;
-        margin-bottom: 0.2rem;
-    }
-    .sub-header {
-        font-size: 1.05rem;
-        color: #4B5563;
-        margin-bottom: 1.5rem;
-    }
-    .metric-card {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 12px 16px;
-        margin-bottom: 12px;
-    }
-    .co-badge-high {
-        background-color: #FEE2E2;
-        border: 1px solid #FCA5A5;
-        color: #991B1B;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-weight: 700;
-        font-size: 0.8rem;
-    }
-    .co-badge-med {
-        background-color: #FEF3C7;
-        border: 1px solid #FCD34D;
-        color: #92400E;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-weight: 600;
-        font-size: 0.8rem;
-    }
-    .co-badge-norm {
-        background-color: #EFF6FF;
-        border: 1px solid #BFDBFE;
-        color: #1E40AF;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-weight: 600;
-        font-size: 0.8rem;
-    }
-</style>
-""", unsafe_allow_html=True)
-
+# Inject Old School Library & Crumpled Parchment Theme
+st.markdown(get_old_school_library_css("assets/parchment_bg.jpg"), unsafe_allow_html=True)
 
 # --- SIDEBAR CONFIGURATION ---
 with st.sidebar:
-    st.image("https://img.icons8.com/clouds/200/graduation-cap.png", width=90)
-    st.markdown("### 🎓 RAG-SLCM Control")
-    st.caption("Course Management, Outcomes & Examination Copilot")
+    st.image("https://img.icons8.com/ios-filled/160/B48A3C/book-stack.png", width=65)
+    st.markdown("### SCHOLAR'S SANCTUM")
+    st.caption("Curricular Archive & Reasoning Control")
     
     # 1. API Key Input
     env_key = os.getenv("GEMINI_API_KEY", "")
@@ -119,7 +71,7 @@ with st.sidebar:
         "Gemini API Key (Free Tier):",
         value=env_key,
         type="password",
-        help="Get your free API key at https://aistudio.google.com/"
+        help="Free key from Google AI Studio: https://aistudio.google.com/"
     )
     
     model_choice = st.selectbox(
@@ -133,16 +85,16 @@ with st.sidebar:
     if api_key:
         is_configured = configure_gemini(api_key)
         if is_configured:
-            st.success("API Key active!", icon="✅")
+            st.success("API Key configured.")
     else:
-        st.warning("Please provide your Gemini API key.", icon="⚠️")
+        st.warning("Please provide your Gemini API key.")
 
     st.markdown("---")
     
     # 2. File Uploaders
-    st.markdown("#### 1️⃣ Lecture Slides & Materials")
+    st.markdown("#### Lecture Materials")
     uploaded_lecture_files = st.file_uploader(
-        "Upload Slides (.pptx), Notes (.pdf), Screenshots (.png/.jpg):",
+        "Upload Slides (.pptx), Notes (.pdf), Diagrams (.png/.jpg):",
         type=["pdf", "pptx", "png", "jpg", "jpeg", "webp", "txt", "docx"],
         accept_multiple_files=True,
         key="uploader_lectures"
@@ -160,35 +112,35 @@ with st.sidebar:
                 except Exception as e:
                     st.error(f"Error loading {uf.name}: {e}")
         if new_count > 0:
-            st.toast(f"Added {new_count} lecture file(s) to Knowledge Base!", icon="📚")
+            st.toast(f"Indexed {new_count} lecture file(s) into repository.")
 
-    st.markdown("#### 2️⃣ Course Plan / Syllabus (OBE)")
+    st.markdown("#### Course Plan (OBE)")
     course_plan_file = st.file_uploader(
-        "Upload Course Plan with Marks/CO Weightage:",
+        "Upload Course Plan with Outcomes & Weightage:",
         type=["pdf", "txt", "docx", "md"],
         key="uploader_course_plan",
-        help="Course plan specifying Course Outcomes (CO1..CO5) and marks weightage."
+        help="Syllabus specifying Course Outcomes (CO1..CO5) and marks weightage."
     )
 
     if course_plan_file and is_configured:
         if st.session_state.course_plan_data is None or course_plan_file.name != getattr(st.session_state.course_plan_data, "filename", ""):
-            with st.spinner("Analyzing Course Outcomes and weightage blueprint..."):
+            with st.spinner("Analyzing Course Outcomes and weightage distribution..."):
                 try:
                     units = load_uploaded_file(course_plan_file)
                     combined_text = "\n\n".join([u.text_content for u in units])
                     parsed_plan = parse_course_plan(combined_text, model_name=model_choice)
                     parsed_plan.filename = course_plan_file.name
                     st.session_state.course_plan_data = parsed_plan
-                    st.toast(f"Parsed {len(parsed_plan.cos)} Course Outcomes from Course Plan!", icon="📋")
+                    st.toast(f"Identified {len(parsed_plan.cos)} Course Outcomes.")
                 except Exception as e:
                     st.error(f"Failed to parse course plan: {e}")
 
-    st.markdown("#### 3️⃣ Previous Year Questions (PYQs)")
+    st.markdown("#### Previous Year Questions")
     pyq_file = st.file_uploader(
-        "Upload Past Exam Papers / PYQs:",
+        "Upload Past Examination Papers:",
         type=["pdf", "txt", "docx", "md"],
         key="uploader_pyqs",
-        help="Past Mid-Sem or End-Sem examination question papers."
+        help="Past Mid-Semester or End-Semester examination papers."
     )
 
     if pyq_file and pyq_file.name != st.session_state.pyq_filename:
@@ -197,24 +149,24 @@ with st.sidebar:
             st.session_state.pyq_text = "\n\n".join([u.text_content for u in units])
             st.session_state.pyq_filename = pyq_file.name
             st.session_state.pyq_analysis = None
-            st.toast(f"Loaded PYQs from {pyq_file.name}!", icon="📑")
+            st.toast(f"Loaded questions from {pyq_file.name}.")
         except Exception as e:
             st.error(f"Failed to load PYQs: {e}")
 
     st.markdown("---")
     
-    # Status Badges
+    # Status Summary
     total_units = len(st.session_state.kb.units)
     has_plan = st.session_state.course_plan_data is not None
     has_pyqs = bool(st.session_state.pyq_text.strip())
 
-    st.markdown("**System Readiness:**")
-    st.markdown(f"- 📑 Slides & Notes: `{total_units} unit(s)`")
-    st.markdown(f"- 📋 Course Plan (COs): {'`Loaded ✅`' if has_plan else '`Not Loaded ⚠️`'}")
-    st.markdown(f"- 📝 Past Papers (PYQs): {'`Loaded ✅`' if has_pyqs else '`Not Loaded ⚠️`'}")
+    st.markdown("**Repository Status:**")
+    st.markdown(f"• Slides & Notes: `{total_units} unit(s)`")
+    st.markdown(f"• Course Plan (COs): {'`Configured`' if has_plan else '`Not Loaded`'}")
+    st.markdown(f"• Past Papers (PYQs): {'`Configured`' if has_pyqs else '`Not Loaded`'}")
 
     if total_units > 0 or has_plan or has_pyqs:
-        if st.button("🗑️ Reset All", type="secondary"):
+        if st.button("Clear Knowledge Base"):
             st.session_state.kb.clear()
             st.session_state.uploaded_filenames.clear()
             st.session_state.chat_messages.clear()
@@ -229,19 +181,19 @@ with st.sidebar:
 
 
 # --- MAIN INTERFACE HEADER ---
-st.markdown('<div class="main-header">🎓 RAG-SLCM</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="sub-header">Retrieval-Augmented Generation for Student Learning & Course Management with Outcome-Based Education (OBE)</div>',
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="library-title">BIBLIOTHECA RAG-SLCM</div>
+<div class="library-subtitle">Curricular Intelligence & Examination Repository</div>
+<div class="ornament-rule">— Outcome-Based Education & Course Management —</div>
+""", unsafe_allow_html=True)
 
-# Navigation Tabs
+# Navigation Tabs (Scholar's Folios)
 tab_chat, tab_plan, tab_exam, tab_quiz, tab_cheat = st.tabs([
-    "💬 Doubt Solver & Grounded Q&A",
-    "🎯 Strategic Prep & Course Plan (Weightage & PYQs)",
-    "📝 Exam Paper Generator (Mid/End-Sem)",
-    "🎯 Interactive MCQ Assessment",
-    "⚡ Pre-Exam Cram Sheet"
+    "Scriptorium & Q&A",
+    "Curriculum & PYQ Analysis",
+    "Examination Generator",
+    "Diagnostic Assessment",
+    "Pre-Exam Cram Sheet"
 ])
 
 
@@ -249,17 +201,17 @@ tab_chat, tab_plan, tab_exam, tab_quiz, tab_cheat = st.tabs([
 # TAB 1: GROUNDED Q&A & DOUBT SOLVER
 # ==========================================================
 with tab_chat:
-    st.subheader("💬 Ask Any Question from Your Course Material")
-    st.caption("Answers are strictly grounded in your lecture slides with precise slide/page references.")
+    st.subheader("Query Course Materials")
+    st.caption("Answers are grounded directly in your uploaded lecture materials with slide citations.")
 
     # Display chat history
     for msg in st.session_state.chat_messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
             if "citations" in msg and msg["citations"]:
-                with st.expander("📚 Source Slide References"):
+                with st.expander("Source Slide References"):
                     for c in msg["citations"]:
-                        st.markdown(f"- `{c}`")
+                        st.markdown(f"• `{c}`")
             if "attached_image" in msg and msg["attached_image"]:
                 st.image(msg["attached_image"], caption="Attached Query Diagram", width=300)
 
@@ -273,7 +225,7 @@ with tab_chat:
             label_visibility="collapsed"
         )
         if question_image:
-            st.caption(f"📎 Attached: {question_image.name}")
+            st.caption(f"Attached file: {question_image.name}")
 
     prompt = st.chat_input("Ask a question about your lecture slides or formulas...")
 
@@ -281,7 +233,7 @@ with tab_chat:
         if not is_configured:
             st.error("Please enter your Gemini API Key in the sidebar first.")
         elif total_units == 0 and not has_pyqs:
-            st.warning("Please upload at least one lecture slide deck, notes, or PYQ file in the sidebar.")
+            st.warning("Please upload lecture slides or notes in the sidebar.")
         else:
             attached_units = []
             img_preview = None
@@ -301,7 +253,7 @@ with tab_chat:
                     st.image(img_preview, caption="Attached Query Diagram", width=300)
 
             with st.chat_message("assistant"):
-                with st.spinner("Searching lecture slides and grounding context..."):
+                with st.spinner("Searching lecture materials and grounding context..."):
                     try:
                         res = answer_student_question(
                             query=prompt,
@@ -314,9 +266,9 @@ with tab_chat:
                         
                         st.markdown(answer)
                         if citations:
-                            with st.expander("📚 Source Slide References"):
+                            with st.expander("Source Slide References"):
                                 for c in citations:
-                                    st.markdown(f"- `{c}`")
+                                    st.markdown(f"• `{c}`")
 
                         st.session_state.chat_messages.append({
                             "role": "assistant",
@@ -331,27 +283,24 @@ with tab_chat:
 # TAB 2: STRATEGIC PREP & COURSE PLAN (WEIGHTAGE & PYQs)
 # ==========================================================
 with tab_plan:
-    st.subheader("🎯 Strategic Preparation: Course Outcome Weightage & PYQ Trends")
-    st.caption("Maximize study efficiency by focusing on high-weightage Course Outcomes (COs) and frequently recurring exam themes.")
+    st.subheader("Curriculum Weightage & Previous Year Question Analysis")
+    st.caption("Analyze Course Outcomes (COs) and recurring examination patterns.")
 
     if not has_plan and not has_pyqs:
         st.info(
-            "👈 **Upload a Course Plan or PYQs in the sidebar** to unlock Course Outcome weightage analysis, high-yield topic ranking, and past paper trend prediction!\n\n"
-            "Try uploading `sample_materials/Course_Plan_ML.txt` and `sample_materials/Previous_Year_Questions_ML.txt`.",
-            icon="💡"
+            "Upload a Course Plan or Previous Year Questions in the sidebar to review outcome weightages, topic priorities, and past trends. Sample files are available in sample_materials/."
         )
     else:
         # SECTION A: COURSE PLAN & CO BREAKDOWN
         if has_plan:
             cp: CoursePlanData = st.session_state.course_plan_data
-            st.markdown(f"### 📋 Course: **{cp.course_name}**")
+            st.markdown(f"### Course: **{cp.course_name}**")
             
             if cp.cos:
-                st.markdown("#### 📊 Course Outcomes & Examination Weightage Blueprint")
+                st.markdown("#### Course Outcomes & Weightage Blueprint")
                 cols = st.columns(len(cp.cos))
                 for idx, co in enumerate(cp.cos):
                     with cols[idx]:
-                        # Assign color based on weightage
                         weight_str = co.weightage.lower()
                         badge_class = "co-badge-norm"
                         if any(w in weight_str for w in ["30", "35", "40", "high"]):
@@ -372,19 +321,19 @@ with tab_plan:
                                     st.write(f"• {t}")
 
             if cp.high_weightage_summary:
-                st.info(f"💡 **Accreditation / Weightage Summary:** {cp.high_weightage_summary}")
+                st.info(f"Accreditation & Weightage Summary: {cp.high_weightage_summary}")
 
         st.markdown("---")
 
         # SECTION B: PYQ TREND ANALYSIS & PREDICTIONS
         if has_pyqs:
-            st.markdown("### 📑 Previous Year Questions (PYQ) Pattern & Trend Analysis")
+            st.markdown("### Previous Year Question Pattern Analysis")
             
-            if st.button("🔥 Run PYQ Recurrence & Trend Analysis", type="primary"):
+            if st.button("Run PYQ Trend Analysis"):
                 if not is_configured:
                     st.error("Please configure your Gemini API Key in the sidebar.")
                 else:
-                    with st.spinner("Correlating PYQs with course curriculum and identifying repeat patterns..."):
+                    with st.spinner("Correlating past papers with curriculum to identify repeat patterns..."):
                         plan_summary = ""
                         if has_plan:
                             plan_summary = "\n".join([f"{c.code} ({c.weightage}): {c.description}" for c in st.session_state.course_plan_data.cos])
@@ -402,14 +351,14 @@ with tab_plan:
         st.markdown("---")
 
         # SECTION C: HIGH-YIELD STRATEGIC STUDY ROADMAP
-        st.markdown("### 🗺️ High-Yield Strategic Revision Roadmap")
-        st.caption("Generates a prioritized study schedule directing your limited revision hours to the highest-scoring topics.")
+        st.markdown("### Strategic Revision Roadmap")
+        st.caption("Generates a prioritized study timetable directing revision hours to the highest-scoring topics.")
 
-        if st.button("🚀 Generate High-Yield Study Plan", type="primary"):
+        if st.button("Generate Strategic Revision Plan"):
             if not is_configured:
                 st.error("Please configure your Gemini API Key in the sidebar.")
             else:
-                with st.spinner("Synthesizing weightages, PYQs, and slide contents into an optimal study roadmap..."):
+                with st.spinner("Synthesizing weightages, past questions, and lecture topics into a study roadmap..."):
                     plan_summary = ""
                     if has_plan:
                         plan_summary = "\n".join([f"{c.code} ({c.weightage}): {c.description}" for c in st.session_state.course_plan_data.cos])
@@ -430,8 +379,8 @@ with tab_plan:
 # TAB 3: EXAM PAPER GENERATOR (MID-SEM & END-SEM)
 # ==========================================================
 with tab_exam:
-    st.subheader("📝 Automated University Examination Paper Generator")
-    st.caption("Generates Bloom's Taxonomy-aligned question papers with Course Outcome (CO) weightage enforcement.")
+    st.subheader("Examination Paper Generator")
+    st.caption("Generates Bloom's Taxonomy-aligned examination papers with Course Outcome (CO) weightage allocation.")
 
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -462,18 +411,18 @@ with tab_exam:
     c_obe1, c_obe2 = st.columns(2)
     with c_obe1:
         use_co_weightage = st.checkbox(
-            "⚖️ Enforce Course Plan CO Weightage Distribution",
+            "Apply Course Plan CO Weightage Distribution",
             value=has_plan,
-            help="Distributes marks strictly according to Course Outcomes (CO1..CO5) in the uploaded course plan."
+            help="Distributes marks proportionally to Course Outcomes (CO1..CO5) in the course plan."
         )
     with c_obe2:
         use_pyq_patterns = st.checkbox(
-            "📑 Incorporate PYQ Question Style & Difficulty Rigor",
+            "Incorporate PYQ Style and Rigor",
             value=has_pyqs,
-            help="Mirrors realistic question formats and depth from uploaded past exam papers."
+            help="Mirrors realistic question formats and depth from past examination papers."
         )
 
-    if st.button("🚀 Generate Examination Paper", type="primary", use_container_width=True):
+    if st.button("Generate Examination Paper", use_container_width=True):
         if not is_configured:
             st.error("Please configure your Gemini API Key in the sidebar.")
         elif total_units == 0 and not has_pyqs:
@@ -508,7 +457,7 @@ with tab_exam:
     if st.session_state.generated_exam:
         st.markdown("---")
         st.download_button(
-            label="📥 Download Exam Paper (.md)",
+            label="Download Examination Paper (.md)",
             data=st.session_state.generated_exam,
             file_name=f"{exam_type.replace(' ', '_')}_{course_name.replace(' ', '_')}.md",
             mime="text/markdown"
@@ -520,8 +469,8 @@ with tab_exam:
 # TAB 4: INTERACTIVE MCQ ASSESSMENT
 # ==========================================================
 with tab_quiz:
-    st.subheader("🎯 Interactive MCQ Assessment & Knowledge Gap Diagnostic")
-    st.caption("Generate active-recall multiple choice questions from your slides with instant feedback and slide explanations.")
+    st.subheader("Diagnostic Multiple Choice Assessment")
+    st.caption("Active-recall questions with explanations and remedial slide references.")
 
     q_col1, q_col2, q_col3 = st.columns([1, 1, 2])
     with q_col1:
@@ -529,19 +478,18 @@ with tab_quiz:
     with q_col2:
         mcq_diff = st.selectbox("Difficulty:", ["Easy", "Medium", "Hard"], index=1)
     with q_col3:
-        # Prepopulate with available COs if plan is uploaded
         topic_options = ["All Uploaded Topics"]
         if has_plan and st.session_state.course_plan_data.cos:
             topic_options.extend([f"{c.code}: {c.description[:35]}..." for c in st.session_state.course_plan_data.cos])
         topic_focus = st.selectbox("Topic / CO Focus:", options=topic_options, index=0)
 
-    if st.button("⚡ Generate New Quiz", type="primary"):
+    if st.button("Generate Diagnostic Quiz"):
         if not is_configured:
             st.error("Please configure your Gemini API Key in the sidebar.")
         elif total_units == 0 and not has_pyqs:
             st.warning("Please upload lecture materials in the sidebar.")
         else:
-            with st.spinner("Generating diagnostic MCQs from lecture slides..."):
+            with st.spinner("Formulating diagnostic MCQs from course materials..."):
                 try:
                     mcqs = generate_mcqs(
                         kb=st.session_state.kb,
@@ -578,7 +526,7 @@ with tab_quiz:
                     st.session_state.user_quiz_answers[qid] = selected.split(":")[0].strip()
                 st.write("")
 
-            submit_quiz = st.form_submit_button("✅ Submit Answers & Grade Test", type="primary")
+            submit_quiz = st.form_submit_button("Submit Assessment")
 
         if submit_quiz:
             st.session_state.quiz_submitted = True
@@ -595,14 +543,14 @@ with tab_quiz:
                     score += 1
 
             percentage = (score / total_q) * 100
-            st.markdown("### 📊 Quiz Results & Diagnostic Breakdown")
+            st.markdown("### Assessment Results & Breakdown")
             
             if percentage >= 80:
-                st.success(f"Excellent! Your Score: **{score}/{total_q} ({percentage:.0f}%)** 🏆")
+                st.success(f"Score: {score}/{total_q} ({percentage:.0f}%) — High Proficiency")
             elif percentage >= 50:
-                st.warning(f"Good effort! Your Score: **{score}/{total_q} ({percentage:.0f}%)** 📚 Review weak areas below.")
+                st.warning(f"Score: {score}/{total_q} ({percentage:.0f}%) — Satisfactory. Review remedial concepts below.")
             else:
-                st.error(f"Needs Revision. Your Score: **{score}/{total_q} ({percentage:.0f}%)** ⚠️ Check remedial slide notes below.")
+                st.error(f"Score: {score}/{total_q} ({percentage:.0f}%) — Remedial Review Recommended. See slide pointers below.")
 
             for item in st.session_state.generated_mcqs:
                 qid = item.get("id", 1)
@@ -611,7 +559,7 @@ with tab_quiz:
                 is_correct = (user_opt == correct_opt)
 
                 with st.expander(
-                    f"{'✅' if is_correct else '❌'} Q{qid}: {item.get('question')} (Your Answer: {user_opt} | Correct: {correct_opt})",
+                    f"[{'Correct' if is_correct else 'Incorrect'}] Q{qid}: {item.get('question')} (Selected: {user_opt} | Key: {correct_opt})",
                     expanded=not is_correct
                 ):
                     st.markdown(f"**Explanation:** {item.get('explanation')}")
@@ -621,16 +569,16 @@ with tab_quiz:
 # TAB 5: PRE-EXAM CRAM & REVISION SHEET
 # ==========================================================
 with tab_cheat:
-    st.subheader("⚡ 1-Page Pre-Exam Cram Sheet & High-Yield Summary")
-    st.caption("Distills the entire lecture deck into core formulas, essential definitions, and top exam traps.")
+    st.subheader("1-Page Pre-Exam Cram Sheet")
+    st.caption("Distills course slides into core formulas, essential definitions, and high-yield concepts.")
 
-    if st.button("📖 Generate Pre-Exam Cram Sheet", type="primary"):
+    if st.button("Generate Revision Sheet"):
         if not is_configured:
             st.error("Please configure your Gemini API Key in the sidebar.")
         elif total_units == 0 and not has_pyqs:
             st.warning("Please upload course material in the sidebar.")
         else:
-            with st.spinner("Extracting golden definitions, formulas, and high-yield pitfalls..."):
+            with st.spinner("Extracting definitions, formulas, and high-yield concepts..."):
                 try:
                     sheet = generate_revision_cheat_sheet(
                         kb=st.session_state.kb,
@@ -643,7 +591,7 @@ with tab_cheat:
     if st.session_state.cheat_sheet:
         st.markdown("---")
         st.download_button(
-            label="📥 Download Cram Sheet (.md)",
+            label="Download Revision Sheet (.md)",
             data=st.session_state.cheat_sheet,
             file_name="Pre_Exam_Cram_Sheet.md",
             mime="text/markdown"
